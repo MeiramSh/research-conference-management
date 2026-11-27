@@ -1,3 +1,4 @@
+# Requirement 2.0, 2.8 — View Operation querying PostgreSQL view accepted_paper_schedule directly.
 from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -8,6 +9,7 @@ from app.schemas import AcceptedPaperScheduleRead
 router = APIRouter(prefix="/schedule", tags=["schedule"])
 
 
+# Requirement 2.0, 2.8 — Query view accepted_paper_schedule (14 columns, scheduled accepted papers only) with deterministic ordering.
 @router.get("/accepted-papers", response_model=list[AcceptedPaperScheduleRead])
 def get_accepted_papers_schedule(
     db: Session = Depends(get_db),

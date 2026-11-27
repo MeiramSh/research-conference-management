@@ -1,3 +1,4 @@
+# Requirement 1.6, 1.8, 1.9, 1.11, 2.0, 3.1, 3.2 — Session CRUD, ON DELETE SET NULL, and Check 2 (session assignment validation).
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import func, text
 from sqlalchemy.orm import Session
@@ -24,6 +25,7 @@ def _serialize_session(session: ConferenceSession) -> SessionRead:
     )
 
 
+# Requirement 2.0, 3.1 — List all conference sessions ordered by session_id.
 @router.get("", response_model=list[SessionRead])
 def list_sessions(db: Session = Depends(get_db)) -> list[SessionRead]:
     sessions = (
@@ -34,6 +36,7 @@ def list_sessions(db: Session = Depends(get_db)) -> list[SessionRead]:
     return [_serialize_session(s) for s in sessions]
 
 
+# Requirement 2.0, 3.1 — Retrieve a single conference session by session_id.
 @router.get("/{session_id}", response_model=SessionRead)
 def get_session(session_id: int, db: Session = Depends(get_db)) -> SessionRead:
     session = (
@@ -46,6 +49,7 @@ def get_session(session_id: int, db: Session = Depends(get_db)) -> SessionRead:
     return _serialize_session(session)
 
 
+# Requirement 1.6, 1.9, 2.0, 3.1, 3.2 — Create a conference session (enforcing end_time > start_time and FK integrity).
 @router.post("", response_model=SessionRead, status_code=201)
 def create_session(
     payload: SessionWrite, db: Session = Depends(get_db)
@@ -71,6 +75,7 @@ def create_session(
     return _serialize_session(session)
 
 
+# Requirement 1.6, 1.11, 2.0, 3.1, 3.2 — Update session while enforcing Check 2 on conference_id changes.
 @router.put("/{session_id}", response_model=SessionRead)
 def update_session(
     session_id: int, payload: SessionWrite, db: Session = Depends(get_db)
@@ -84,7 +89,7 @@ def update_session(
         raise HTTPException(status_code=404, detail="Session not found")
 
     try:
-        # Check B (trigger 4): cannot change conference_id while papers are assigned
+        # Requirement 1.11, 3.2 — Check 2 (Validate session assignments): cannot change conference_id while papers are assigned.
         if payload.conference_id != session.conference_id:
             assigned_count = (
                 db.query(func.count(Paper.paper_id))
@@ -113,6 +118,7 @@ def update_session(
     return _serialize_session(session)
 
 
+# Requirement 1.8, 1.9, 2.0, 3.1 — Delete session (PostgreSQL ON DELETE SET NULL clears paper.session_id while preserving papers).
 @router.delete("/{session_id}", status_code=204)
 def delete_session(session_id: int, db: Session = Depends(get_db)) -> Response:
     exists = (
@@ -137,6 +143,7 @@ def delete_session(session_id: int, db: Session = Depends(get_db)) -> Response:
     return Response(status_code=204)
 
 
+# Requirement 1.8, 1.11, 2.0, 3.1, 3.2 — Assign paper to session after enforcing Check 2 (accepted status and matching conference).
 @router.put("/{session_id}/papers/{paper_id}", response_model=PaperRead)
 def assign_paper_to_session(
     session_id: int, paper_id: int, db: Session = Depends(get_db)
@@ -154,7 +161,7 @@ def assign_paper_to_session(
         raise HTTPException(status_code=404, detail="Paper not found")
 
     try:
-        # Check B (trigger 1): paper must be accepted and in same conference
+        # Requirement 1.11, 3.2 — Check 2 (Validate session assignments): paper must be accepted and in the same conference.
         if paper.status != "accepted":
             raise DomainRuleError(
                 "Only accepted papers can be assigned to a session."
@@ -177,6 +184,7 @@ def assign_paper_to_session(
     return serialize_paper(updated)
 
 
+# Requirement 1.8, 2.0, 3.1 — Unassign paper from session by resetting paper.session_id to NULL.
 @router.delete("/{session_id}/papers/{paper_id}", status_code=204)
 def unassign_paper_from_session(
     session_id: int, paper_id: int, db: Session = Depends(get_db)

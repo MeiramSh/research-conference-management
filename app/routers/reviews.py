@@ -1,3 +1,4 @@
+# Requirement 1.5, 1.6, 1.10, 2.0, 3.1, 3.2 — Completed review CRUD and Check 1 (self-review prevention on create and update).
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -10,6 +11,7 @@ from app.schemas import ReviewRead, ReviewWrite
 router = APIRouter(prefix="/reviews", tags=["reviews"])
 
 
+# Requirement 1.10, 3.2 — Check 1 (Prevent self-reviews): reject if reviewer authored the paper.
 def _check_not_self_review(db: Session, paper_id: int, reviewer_id: int) -> None:
     is_author = (
         db.query(PaperAuthor.author_id)
@@ -25,11 +27,13 @@ def _check_not_self_review(db: Session, paper_id: int, reviewer_id: int) -> None
         )
 
 
+# Requirement 2.0, 3.1 — List all completed reviews ordered by review_id.
 @router.get("", response_model=list[ReviewRead])
 def list_reviews(db: Session = Depends(get_db)) -> list[Review]:
     return db.query(Review).order_by(Review.review_id.asc()).all()
 
 
+# Requirement 2.0, 3.1 — Retrieve a single review by review_id.
 @router.get("/{review_id}", response_model=ReviewRead)
 def get_review(review_id: int, db: Session = Depends(get_db)) -> Review:
     review = db.query(Review).filter(Review.review_id == review_id).first()
@@ -38,6 +42,7 @@ def get_review(review_id: int, db: Session = Depends(get_db)) -> Review:
     return review
 
 
+# Requirement 1.5, 1.6, 1.10, 2.0, 3.1, 3.2 — Create review atomically, enforcing Check 1 and UNIQUE(paper_id, reviewer_id).
 @router.post("", response_model=ReviewRead, status_code=201)
 def create_review(payload: ReviewWrite, db: Session = Depends(get_db)) -> Review:
     try:
@@ -63,6 +68,7 @@ def create_review(payload: ReviewWrite, db: Session = Depends(get_db)) -> Review
     return review
 
 
+# Requirement 1.5, 1.6, 1.10, 2.0, 3.1, 3.2 — Update review atomically while re-checking Check 1.
 @router.put("/{review_id}", response_model=ReviewRead)
 def update_review(
     review_id: int, payload: ReviewWrite, db: Session = Depends(get_db)
@@ -91,6 +97,7 @@ def update_review(
     return review
 
 
+# Requirement 2.0, 3.1 — Delete a review by review_id.
 @router.delete("/{review_id}", status_code=204)
 def delete_review(review_id: int, db: Session = Depends(get_db)) -> Response:
     exists = (

@@ -1,9 +1,11 @@
+# Requirement 0.4, 1.6, 1.7, 1.10, 1.11, 2.6.1, 2.6.2, 2.6.3, 2.6.4, 2.7, 2.8, 3.1, 3.2 — Pydantic request/response and validation schemas.
 from datetime import date, time
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
+# Requirement 3.1 — Read-only conference, host, reviewer pool, and track schemas.
 class ConferenceRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -124,7 +126,7 @@ class DeleteEmptyAstanaSessionsResponse(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Stage 5 — Users, Papers/Versions, Reviews, Sessions CRUD Schemas
+# Requirement 0.4, 1.6, 1.7, 1.10, 1.11, 3.1, 3.2 — Users, Papers/Versions, Reviews, Sessions CRUD Schemas
 # ---------------------------------------------------------------------------
 
 PaperStatus = Literal[

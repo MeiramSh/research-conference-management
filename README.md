@@ -75,7 +75,7 @@ All string columns use PostgreSQL `TEXT`, timestamps use `TIMESTAMP WITHOUT TIME
 - **Endpoint Ordering (`GET /schedule/accepted-papers`):** `ORDER BY conference_id ASC, session_date ASC, start_time ASC, session_id ASC, paper_id ASC`.
 
 ### 2.4 Database Triggers
-**Zero database triggers are implemented in this schema.** All relational constraints are enforced declaratively by PostgreSQL (`PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`, `NOT NULL`), and cross-table domain invariants (Checks A & B) are enforced atomically in application transactions.
+**Zero database triggers are implemented in this schema.** All relational constraints are enforced declaratively by PostgreSQL (`PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`, `NOT NULL` — Requirements `1.2`, `1.5`–`1.9`), and cross-table domain invariants (**Check 1** / Requirement `1.10` and **Check 2** / Requirement `1.11`) are enforced atomically in application transactions (`3.2`).
 
 ---
 
@@ -130,36 +130,36 @@ docker compose exec app uv run python seed.py --reset
 - **Read-Only Reference Endpoints:** `GET /conferences`, `GET /conferences/{conference_id}`, `GET /conferences/{conference_id}/hosts`, `GET /conferences/{conference_id}/reviewers`, `GET /tracks`, `GET /tracks/{track_id}`
 - **Full CRUD Endpoints:** `/users`, `/users/{user_id}`, `/papers`, `/papers/{paper_id}`, `/papers/{paper_id}/versions`, `/papers/{paper_id}/versions/{version_no}`, `/reviews`, `/reviews/{review_id}`, `/sessions`, `/sessions/{session_id}`, `/sessions/{session_id}/papers/{paper_id}`
 - **Required Analytical Queries:**
-  - `GET /analytics/tracks` — distinct papers & distinct authors per track (Task 6.1)
-  - `GET /analytics/reviewers` — completed reviews & average score per reviewer (Task 6.2)
-  - `GET /analytics/conferences` — total papers, accepted papers & average score per conference (Task 6.3)
-  - `GET /analytics/reviewers/above-average` — reviewers strictly exceeding exact global average across all reviewers (Task 6.4)
-  - `GET /analytics/conferences/acceptance-rates` — acceptance percentage over decided (`accepted` + `rejected`) papers (Task 9.1)
-  - `GET /schedule/accepted-papers` — scheduled accepted papers queried directly from `accepted_paper_schedule` (Task 9.2)
+  - `GET /analytics/tracks` — distinct papers & distinct authors per track (Requirement `2.6.1`)
+  - `GET /analytics/reviewers` — completed reviews & average score per reviewer (Requirement `2.6.2`)
+  - `GET /analytics/conferences` — total papers, accepted papers & average score per conference (Requirement `2.6.3`)
+  - `GET /analytics/reviewers/above-average` — reviewers strictly exceeding exact global average across all reviewers (Requirement `2.6.4`)
+  - `GET /analytics/conferences/acceptance-rates` — acceptance percentage over decided (`accepted` + `rejected`) papers (Requirement `2.7`)
+  - `GET /schedule/accepted-papers` — scheduled accepted papers queried directly from `accepted_paper_schedule` (Requirement `2.8`)
 - **Required Targeted Updates & Deletes:**
-  - `POST /operations/update-arman-phone` (Task 6.1)
-  - `POST /operations/extend-review-deadlines` (Task 6.2)
-  - `POST /operations/delete-amina-withdrawn-papers` (Task 7.1)
-  - `POST /operations/delete-empty-astana-sessions` (Task 7.2)
+  - `POST /operations/update-arman-phone` (Requirement `2.3.1`)
+  - `POST /operations/extend-review-deadlines` (Requirement `2.3.2`)
+  - `POST /operations/delete-amina-withdrawn-papers` (Requirement `2.4.1`)
+  - `POST /operations/delete-empty-astana-sessions` (Requirement `2.4.2`)
 
 ### 3.5 End-to-End Automated Demonstration
 With the FastAPI server running:
 ```bash
 DATABASE_URL=postgresql+psycopg2://user:password@localhost:5432/conference_db uv run python demo.py
 ```
-`demo.py` resets the database via `seed.py --reset`, exercises CRUD across all entities, demonstrates Check A and Check B rejections, demonstrates `ON DELETE SET NULL` and `ON DELETE CASCADE`, invokes all 6 analytical endpoints and all 4 targeted operations, and restores the clean seeded baseline at the end.
+`demo.py` resets the database via `seed.py --reset` (`1.4`, `2.0a`, `2.2`), executes Simple Queries `2.5.1`–`2.5.4` with SQLAlchemy bound parameters, exercises full CRUD (`3.1`), demonstrates **Check 1** (`1.10`) and **Check 2** (`1.11`) rejections (`3.2`), demonstrates `ON DELETE SET NULL` and `ON DELETE CASCADE` (`1.7`–`1.9`), invokes all 6 analytical/view endpoints (`2.6.1`–`2.6.4`, `2.7`, `2.8`) and all 4 targeted mutations (`2.3.1`–`2.4.2`) with before/after states, and restores the clean seeded baseline at the end.
 
 ---
 
 ## 4. Business Rules and Validation
 
-### 4.1 Check A — Self-Review Prevention (HTTP `422` + Full Rollback)
+### 4.1 Check 1 (Requirement `1.10`) — Self-Review Prevention (HTTP `422` + Full Rollback)
 No user may appear as both an author (`paper_author.author_id`) and a reviewer (`review.reviewer_id`) of the same paper. Enforced across **all three triggers**:
 1. `POST /reviews` — rejects inserting a review where `reviewer_id` already authors `paper_id`.
 2. `PUT /reviews/{review_id}` — rejects updating a review if the resulting `(paper_id, reviewer_id)` is a self-review.
 3. `PUT /papers/{paper_id}` — rejects replacing a paper's authors if any supplied `author_id` already has a row in `review` for that `paper_id`.
 
-### 4.2 Check B — Session Assignment Validation (HTTP `422` + Full Rollback)
+### 4.2 Check 2 (Requirement `1.11`) — Session Assignment Validation (HTTP `422` + Full Rollback)
 Any paper with `paper.session_id IS NOT NULL` must satisfy `paper.status = 'accepted'` **and** `paper.track.conference_id == session.conference_id`. Enforced across **all four triggers**:
 1. `PUT /sessions/{session_id}/papers/{paper_id}` — rejects assigning a non-accepted paper or a paper whose track belongs to a different conference.
 2. `PUT /papers/{paper_id}` — rejects changing `status` to any value other than `'accepted'` while `session_id IS NOT NULL`.
@@ -170,9 +170,9 @@ Any paper with `paper.session_id IS NOT NULL` must satisfy `paper.status = 'acce
 
 | Rule / Invariant | Enforcement Mechanism | Behavior on Violation |
 |---|---|---|
-| All 15 PKs, 19 FKs (`CASCADE`/`RESTRICT`/`SET NULL`), 3 `UNIQUE`s, 8 `CHECK`s, `NOT NULL` | **PostgreSQL (enforced)** | Transaction rolled back; HTTP `409 Conflict` (`SQLSTATE` class `23`) |
-| Check A (self-review prevention across 3 write triggers) | **Application code (enforced)** | Transaction rolled back; HTTP `422 Unprocessable Entity` |
-| Check B (session assignment invariants across 4 write triggers) | **Application code (enforced)** | Transaction rolled back; HTTP `422 Unprocessable Entity` |
+| All 15 PKs, 19 FKs (`CASCADE`/`RESTRICT`/`SET NULL`), 3 `UNIQUE`s, 8 `CHECK`s, `NOT NULL` (`1.2`, `1.5`–`1.9`) | **PostgreSQL (enforced)** | Transaction rolled back; HTTP `409 Conflict` (`SQLSTATE` class `23`) |
+| Check 1 (`1.10` — self-review prevention across 3 write triggers) | **Application code (enforced)** | Transaction rolled back; HTTP `422 Unprocessable Entity` |
+| Check 2 (`1.11` — session assignment invariants across 4 write triggers) | **Application code (enforced)** | Transaction rolled back; HTTP `422 Unprocessable Entity` |
 | Atomic multi-table transactions on compound writes | **Application code + PostgreSQL (enforced)** | Full rollback on any validation or DB error (zero partial state) |
 | Non-empty unique `author.research_areas` and `reviewer.expertise` when profile provided | **Pydantic validation (enforced)** | HTTP `422 Unprocessable Entity` |
 | Paper `authors` non-empty, unique `author_id`, unique positive `author_position`, exact 1 `is_corresponding = TRUE` | **Pydantic validation (enforced)** | HTTP `422 Unprocessable Entity` |
@@ -210,8 +210,8 @@ Any paper with `paper.session_id IS NOT NULL` must satisfy `paper.status = 'acce
 - **Paper Versions:** `version_no` and `uploaded_at` are strictly server-managed (`version_no = COALESCE(MAX(version_no), 0) + 1`, UTC timestamp). Client-supplied `version_no` or `uploaded_at` fields are rejected with HTTP `422` (`extra="forbid"`). `PUT /papers/{paper_id}` replaces scalar fields, authors, and keywords while preserving existing versions; versions are managed exclusively under `/papers/{paper_id}/versions`. Deleting the sole remaining version returns HTTP `422`.
 - **Session Assignments:** `session_id` is read-only on `POST /papers` and `PUT /papers/{paper_id}` (supplying `session_id` returns HTTP `422`). Papers are assigned and unassigned exclusively via `PUT /sessions/{session_id}/papers/{paper_id}` and `DELETE /sessions/{session_id}/papers/{paper_id}`.
 
-### 5.4 Demonstration & Query Identifiers
-- `arman.armanov@example.com` (`Arman Armanov`, dual author/reviewer): targeted strictly by email in Task 6.1 (`POST /operations/update-arman-phone` -> `+77773414141`).
-- `amina.aminova@example.com` (`Amina Aminova`, author): corresponding author on a `withdrawn` paper targeted by Task 7.1 (`POST /operations/delete-amina-withdrawn-papers`).
-- `city = 'Astana'` (`AICC2026` conference): used by Task 6.2 (`+7` days for `Astana`, `+3` days for non-`Astana` conferences `ADSS2026` in Almaty and `SAMF2026` in Shymkent) and Task 7.2 (`POST /operations/delete-empty-astana-sessions`).
+### 5.4 Demonstration & Query Identifiers (Requirement `1.15`)
+- `arman.armanov@example.com` (`Arman Armanov`, dual author/reviewer): targeted strictly by email in Requirement `2.3.1` (`POST /operations/update-arman-phone` -> `+77773414141`).
+- `amina.aminova@example.com` (`Amina Aminova`, author): corresponding author on a `withdrawn` paper targeted by Requirement `2.4.1` (`POST /operations/delete-amina-withdrawn-papers`).
+- `city = 'Astana'` (`AICC2026` conference): used by Requirement `2.3.2` (`+7` days for `Astana`, `+3` days for non-`Astana` conferences `ADSS2026` in Almaty and `SAMF2026` in Shymkent) and Requirement `2.4.2` (`POST /operations/delete-empty-astana-sessions`).
 - Seeded edge cases: 12 users (author-only, reviewer-only, dual-role), 3 conferences (including empty `SAMF2026`), 6 tracks (including empty `Quantum Computing` and `Applied Mathematics`), 4 sessions (including empty `Future Trends Panel` in Astana), 12 papers covering all 5 statuses (scheduled and unscheduled accepted papers, multi-author and multi-version papers), 16 paper versions, and 12 reviews with varied reviewer counts (`[4, 3, 2, 2, 1]` plus zero-review reviewers).

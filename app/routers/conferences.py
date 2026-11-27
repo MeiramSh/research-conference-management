@@ -1,3 +1,4 @@
+# Requirement 2.0, 3.1 — Read-only supporting endpoints for conferences, host institutions, and reviewer pools.
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload
 
@@ -8,11 +9,13 @@ from app.schemas import ConferenceHostRead, ConferenceRead, ConferenceReviewerRe
 router = APIRouter(prefix="/conferences", tags=["conferences"])
 
 
+# Requirement 2.0, 3.1 — List all conferences ordered by conference_id.
 @router.get("", response_model=list[ConferenceRead])
 def list_conferences(db: Session = Depends(get_db)) -> list[Conference]:
     return db.query(Conference).order_by(Conference.conference_id.asc()).all()
 
 
+# Requirement 2.0, 3.1 — Retrieve a single conference by conference_id.
 @router.get("/{conference_id}", response_model=ConferenceRead)
 def get_conference(conference_id: int, db: Session = Depends(get_db)) -> Conference:
     conference = (
@@ -25,6 +28,7 @@ def get_conference(conference_id: int, db: Session = Depends(get_db)) -> Confere
     return conference
 
 
+# Requirement 1.3, 2.0, 3.1 — List normalized host institutions for a conference.
 @router.get("/{conference_id}/hosts", response_model=list[ConferenceHostRead])
 def list_conference_hosts(
     conference_id: int, db: Session = Depends(get_db)
@@ -44,6 +48,7 @@ def list_conference_hosts(
     )
 
 
+# Requirement 1.3, 2.0, 2.5.4, 3.1 — List conference reviewer pool members with experience and expertise areas.
 @router.get("/{conference_id}/reviewers", response_model=list[ConferenceReviewerRead])
 def list_conference_reviewers(
     conference_id: int, db: Session = Depends(get_db)

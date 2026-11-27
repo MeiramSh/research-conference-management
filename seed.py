@@ -1,3 +1,4 @@
+# Requirement 1.4, 1.12, 1.13, 1.14, 1.15, 2.0, 2.0a, 2.1, 2.2 — Repeatable PostgreSQL schema initialization, deterministic sample dataset seeding, reset, and 15-table row-count display.
 import argparse
 from datetime import date, datetime
 
@@ -41,11 +42,13 @@ ALL_TABLES = [
 ]
 
 
+# Requirement 1.4, 2.0a — Clear all 15 tables with RESTART IDENTITY CASCADE for repeatable resets.
 def _truncate_all(db) -> None:
     tables_csv = ", ".join(ALL_TABLES)
     db.execute(text(f"TRUNCATE TABLE {tables_csv} RESTART IDENTITY CASCADE"))
 
 
+# Requirement 1.12, 1.13, 1.14, 1.15, 2.2 — Insert deterministic sample dataset satisfying all record counts, roles, named users, cities, statuses, and domain invariants.
 def _insert_sample_data(db) -> None:
     # 1. Users (12 users)
     users_spec = [
@@ -530,12 +533,14 @@ def _insert_sample_data(db) -> None:
         )
 
 
+# Requirement 2.2 — Display the row count of all 15 tables after population.
 def _print_table_counts(db) -> None:
     for table in sorted(ALL_TABLES):
         count = db.execute(text(f"SELECT COUNT(*) FROM {table}")).scalar_one()
         print(f"TABLE {table}: {count}")
 
 
+# Requirement 1.4, 2.0a, 2.1, 2.2 — Initialize tables/constraints/view, idempotently seed or reset data, and print all table counts.
 def seed_database(reset: bool = False) -> None:
     init_db()
     with SessionLocal() as db:

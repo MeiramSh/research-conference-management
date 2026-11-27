@@ -1,3 +1,4 @@
+# Requirement 0.3, 2.1, 3.1, 3.2, 3.3 — FastAPI application entrypoint, startup schema/view initialization, static UI mount, and router registration.
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -23,6 +24,7 @@ from app.routers.users import router as users_router
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
+# Requirement 2.1, 2.8 — Initialize database tables, constraints, and view on application startup.
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     init_db()
@@ -35,6 +37,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Requirement 3.1, 3.2 — Register global error handlers, static assets, and domain/analytics/operations routers.
 register_exception_handlers(app)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.include_router(conferences_router)
@@ -48,12 +51,14 @@ app.include_router(reviews_router)
 app.include_router(sessions_router)
 
 
+# Requirement 0.3, 0.4, 3.1, 3.3 — Minimal static HTML web interface (authentication excluded).
 @app.get("/", response_class=HTMLResponse)
 def index() -> HTMLResponse:
     html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
     return HTMLResponse(content=html, status_code=200)
 
 
+# Requirement 0.3, 3.3 — Health check verifying live PostgreSQL connectivity.
 @app.get("/health")
 def health(db: Session = Depends(get_db)) -> dict[str, str]:
     try:
