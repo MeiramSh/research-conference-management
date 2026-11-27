@@ -1,4 +1,4 @@
-# Requirement 1.3, 1.5, 1.9, 2.0, 3.1, 3.2 — Full CRUD for app_user with compound author/reviewer profiles, normalized areas/expertise, and ON DELETE RESTRICT handling.
+# Requirement 1.3, 1.5, 1.9, 2.0, 3.1, 3.2 - Full CRUD for app_user with compound author/reviewer profiles, normalized areas/expertise, and ON DELETE RESTRICT handling.
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import text
 from sqlalchemy.orm import Session, joinedload
@@ -60,7 +60,7 @@ def _load_user(db: Session, user_id: int) -> AppUser | None:
     )
 
 
-# Requirement 1.3, 2.0, 3.1 — List all users with author and reviewer profiles.
+# Requirement 1.3, 2.0, 3.1 - List all users with author and reviewer profiles.
 @router.get("", response_model=list[UserRead])
 def list_users(db: Session = Depends(get_db)) -> list[UserRead]:
     users = (
@@ -75,7 +75,7 @@ def list_users(db: Session = Depends(get_db)) -> list[UserRead]:
     return [_serialize_user(u) for u in users]
 
 
-# Requirement 2.0, 3.1 — Retrieve a single user by user_id.
+# Requirement 2.0, 3.1 - Retrieve a single user by user_id.
 @router.get("/{user_id}", response_model=UserRead)
 def get_user(user_id: int, db: Session = Depends(get_db)) -> UserRead:
     user = _load_user(db, user_id)
@@ -84,7 +84,7 @@ def get_user(user_id: int, db: Session = Depends(get_db)) -> UserRead:
     return _serialize_user(user)
 
 
-# Requirement 1.3, 1.5, 2.0, 3.1, 3.2 — Create user and optional author/reviewer profiles atomically.
+# Requirement 1.3, 1.5, 2.0, 3.1, 3.2 - Create user and optional author/reviewer profiles atomically.
 @router.post("", response_model=UserRead, status_code=201)
 def create_user(payload: UserWrite, db: Session = Depends(get_db)) -> UserRead:
     try:
@@ -128,7 +128,7 @@ def create_user(payload: UserWrite, db: Session = Depends(get_db)) -> UserRead:
     return _serialize_user(created)
 
 
-# Requirement 1.3, 1.5, 1.9, 2.0, 3.1, 3.2 — Atomically replace user and author/reviewer profiles (enforcing ON DELETE RESTRICT on profile removal).
+# Requirement 1.3, 1.5, 1.9, 2.0, 3.1, 3.2 - Atomically replace user and author/reviewer profiles (enforcing ON DELETE RESTRICT on profile removal).
 @router.put("/{user_id}", response_model=UserRead)
 def replace_user(
     user_id: int, payload: UserWrite, db: Session = Depends(get_db)
@@ -209,7 +209,7 @@ def replace_user(
     return _serialize_user(updated)
 
 
-# Requirement 1.9, 2.0, 3.1, 3.2 — Delete app_user via PostgreSQL CASCADE/RESTRICT rules (409 on RESTRICT violation).
+# Requirement 1.9, 2.0, 3.1, 3.2 - Delete app_user via PostgreSQL CASCADE/RESTRICT rules (409 on RESTRICT violation).
 @router.delete("/{user_id}", status_code=204)
 def delete_user(user_id: int, db: Session = Depends(get_db)) -> Response:
     exists = (

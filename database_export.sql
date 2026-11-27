@@ -1,5 +1,5 @@
 -- =============================================================================
--- Research Conference Management Service (Prototype) — PostgreSQL Database Export
+-- Research Conference Management Service (Prototype) - PostgreSQL Database Export
 -- =============================================================================
 -- Contents:
 --   - Complete DDL for all 15 normalized tables:

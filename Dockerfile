@@ -1,4 +1,4 @@
-# Requirement 0.3, 3.3 — Containerized FastAPI application deployment image.
+# Requirement 0.3, 3.3 - Containerized FastAPI application deployment image.
 FROM python:3.13-slim
 
 WORKDIR /app
@@ -16,5 +16,5 @@ ENV PORT=8000
 
 EXPOSE 8000
 
-# Requirement 0.3, 3.3 — Serve FastAPI application on 0.0.0.0:8000.
+# Requirement 0.3, 3.3 - Serve FastAPI application on 0.0.0.0:8000.
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

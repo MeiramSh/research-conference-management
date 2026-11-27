@@ -1,4 +1,4 @@
-# Requirement 0.4, 1.3, 1.5, 1.6, 1.7, 1.8, 1.10, 1.11, 2.0, 2.5.3, 3.1, 3.2 — Paper and paper_version CRUD, Check 1, Check 2, and last-version delete guard.
+# Requirement 0.4, 1.3, 1.5, 1.6, 1.7, 1.8, 1.10, 1.11, 2.0, 2.5.3, 3.1, 3.2 - Paper and paper_version CRUD, Check 1, Check 2, and last-version delete guard.
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -82,7 +82,7 @@ def load_paper(db: Session, paper_id: int) -> Paper | None:
     )
 
 
-# Requirement 1.3, 2.0, 3.1 — List all papers with authors, keywords, and versions.
+# Requirement 1.3, 2.0, 3.1 - List all papers with authors, keywords, and versions.
 @router.get("", response_model=list[PaperRead])
 def list_papers(db: Session = Depends(get_db)) -> list[PaperRead]:
     papers = (
@@ -98,7 +98,7 @@ def list_papers(db: Session = Depends(get_db)) -> list[PaperRead]:
     return [serialize_paper(p) for p in papers]
 
 
-# Requirement 2.0, 3.1 — Retrieve a single paper by paper_id.
+# Requirement 2.0, 3.1 - Retrieve a single paper by paper_id.
 @router.get("/{paper_id}", response_model=PaperRead)
 def get_paper(paper_id: int, db: Session = Depends(get_db)) -> PaperRead:
     paper = load_paper(db, paper_id)
@@ -107,7 +107,7 @@ def get_paper(paper_id: int, db: Session = Depends(get_db)) -> PaperRead:
     return serialize_paper(paper)
 
 
-# Requirement 0.4, 1.3, 1.5, 1.6, 1.7, 1.8, 2.0, 3.1, 3.2 — Atomically create paper, authors, keywords, and initial version(s).
+# Requirement 0.4, 1.3, 1.5, 1.6, 1.7, 1.8, 2.0, 3.1, 3.2 - Atomically create paper, authors, keywords, and initial version(s).
 @router.post("", response_model=PaperRead, status_code=201)
 def create_paper(payload: PaperCreate, db: Session = Depends(get_db)) -> PaperRead:
     versions_input = (
@@ -163,7 +163,7 @@ def create_paper(payload: PaperCreate, db: Session = Depends(get_db)) -> PaperRe
     return serialize_paper(created)
 
 
-# Requirement 1.3, 1.5, 1.6, 1.8, 1.10, 1.11, 2.0, 3.1, 3.2 — Update paper scalars, authors, and keywords atomically while enforcing Check 1 and Check 2.
+# Requirement 1.3, 1.5, 1.6, 1.8, 1.10, 1.11, 2.0, 3.1, 3.2 - Update paper scalars, authors, and keywords atomically while enforcing Check 1 and Check 2.
 @router.put("/{paper_id}", response_model=PaperRead)
 def update_paper(
     paper_id: int, payload: PaperUpdate, db: Session = Depends(get_db)
@@ -173,7 +173,7 @@ def update_paper(
         raise HTTPException(status_code=404, detail="Paper not found")
 
     try:
-        # Requirement 1.10, 3.2 — Check 1 (Prevent self-reviews): reject if any new author already reviewed this paper.
+        # Requirement 1.10, 3.2 - Check 1 (Prevent self-reviews): reject if any new author already reviewed this paper.
         reviewer_ids = {
             row[0]
             for row in db.query(Review.reviewer_id)
@@ -186,7 +186,7 @@ def update_paper(
                 "Self-review violation: an author cannot also be a reviewer of this paper."
             )
 
-        # Requirement 1.11, 3.2 — Check 2 (Validate session assignments): scheduled paper must stay accepted and match session conference.
+        # Requirement 1.11, 3.2 - Check 2 (Validate session assignments): scheduled paper must stay accepted and match session conference.
         if paper.session_id is not None:
             if payload.status != "accepted":
                 raise DomainRuleError(
@@ -251,7 +251,7 @@ def update_paper(
     return serialize_paper(updated)
 
 
-# Requirement 1.7, 1.9, 2.0, 3.1, 3.2 — Delete paper (PostgreSQL ON DELETE CASCADE removes versions, authors, keywords, and reviews).
+# Requirement 1.7, 1.9, 2.0, 3.1, 3.2 - Delete paper (PostgreSQL ON DELETE CASCADE removes versions, authors, keywords, and reviews).
 @router.delete("/{paper_id}", status_code=204)
 def delete_paper(paper_id: int, db: Session = Depends(get_db)) -> Response:
     exists = (
@@ -273,7 +273,7 @@ def delete_paper(paper_id: int, db: Session = Depends(get_db)) -> Response:
     return Response(status_code=204)
 
 
-# Requirement 0.4, 1.7, 2.0, 2.5.3, 3.1 — List all versions of a paper ordered by version_no.
+# Requirement 0.4, 1.7, 2.0, 2.5.3, 3.1 - List all versions of a paper ordered by version_no.
 @router.get("/{paper_id}/versions", response_model=list[PaperVersionRead])
 def list_paper_versions(
     paper_id: int, db: Session = Depends(get_db)
@@ -293,7 +293,7 @@ def list_paper_versions(
     return [serialize_version(v) for v in versions]
 
 
-# Requirement 0.4, 1.7, 2.0, 3.1, 3.2 — Append next monotonic version_no for a paper with file_location.
+# Requirement 0.4, 1.7, 2.0, 3.1, 3.2 - Append next monotonic version_no for a paper with file_location.
 @router.post(
     "/{paper_id}/versions", response_model=PaperVersionRead, status_code=201
 )
@@ -329,7 +329,7 @@ def create_paper_version(
     return serialize_version(new_version)
 
 
-# Requirement 0.4, 1.7, 2.0, 3.1 — Update file_location and change_note on an existing paper version.
+# Requirement 0.4, 1.7, 2.0, 3.1 - Update file_location and change_note on an existing paper version.
 @router.put("/{paper_id}/versions/{version_no}", response_model=PaperVersionRead)
 def update_paper_version(
     paper_id: int,
@@ -360,7 +360,7 @@ def update_paper_version(
     return serialize_version(version)
 
 
-# Requirement 1.7, 2.0, 3.1, 3.2 — Delete a paper version while protecting the last remaining version (HTTP 422).
+# Requirement 1.7, 2.0, 3.1, 3.2 - Delete a paper version while protecting the last remaining version (HTTP 422).
 @router.delete("/{paper_id}/versions/{version_no}", status_code=204)
 def delete_paper_version(
     paper_id: int, version_no: int, db: Session = Depends(get_db)

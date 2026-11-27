@@ -1,4 +1,4 @@
-# Requirement 2.0, 2.6.1, 2.6.2, 2.6.3, 2.6.4, 2.7 — Database-side complex analytical queries and derived acceptance rate.
+# Requirement 2.0, 2.6.1, 2.6.2, 2.6.3, 2.6.4, 2.7 - Database-side complex analytical queries and derived acceptance rate.
 from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -15,7 +15,7 @@ from app.schemas import (
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
 
-# Requirement 2.0, 2.6.1 — Complex Query: distinct papers and distinct authors per track (including empty tracks).
+# Requirement 2.0, 2.6.1 - Complex Query: distinct papers and distinct authors per track (including empty tracks).
 @router.get("/tracks", response_model=list[TrackAnalyticsRead])
 def get_track_analytics(db: Session = Depends(get_db)) -> list[TrackAnalyticsRead]:
     rows = db.execute(
@@ -48,7 +48,7 @@ def get_track_analytics(db: Session = Depends(get_db)) -> list[TrackAnalyticsRea
     ]
 
 
-# Requirement 2.0, 2.6.2 — Complex Query: completed review count and average overall score per reviewer (including zero-review reviewers).
+# Requirement 2.0, 2.6.2 - Complex Query: completed review count and average overall score per reviewer (including zero-review reviewers).
 @router.get("/reviewers", response_model=list[ReviewerAnalyticsRead])
 def get_reviewer_analytics(
     db: Session = Depends(get_db),
@@ -85,7 +85,7 @@ def get_reviewer_analytics(
     ]
 
 
-# Requirement 2.0, 2.6.4 — Complex Query: reviewers exceeding exact database-wide average review count (including zero-review reviewers in denominator).
+# Requirement 2.0, 2.6.4 - Complex Query: reviewers exceeding exact database-wide average review count (including zero-review reviewers in denominator).
 @router.get("/reviewers/above-average", response_model=list[AboveAverageReviewerRead])
 def get_above_average_reviewers(
     db: Session = Depends(get_db),
@@ -131,7 +131,7 @@ def get_above_average_reviewers(
     ]
 
 
-# Requirement 2.0, 2.6.3 — Complex Query: total papers, accepted papers, and join-multiplication-immune average score per conference (including empty conferences).
+# Requirement 2.0, 2.6.3 - Complex Query: total papers, accepted papers, and join-multiplication-immune average score per conference (including empty conferences).
 @router.get("/conferences", response_model=list[ConferenceAnalyticsRead])
 def get_conference_analytics(
     db: Session = Depends(get_db),
@@ -187,7 +187,7 @@ def get_conference_analytics(
     ]
 
 
-# Requirement 2.0, 2.7 — Derived Attribute: conference acceptance rate = 100.0 * accepted / (accepted + rejected), NULL when denominator is 0.
+# Requirement 2.0, 2.7 - Derived Attribute: conference acceptance rate = 100.0 * accepted / (accepted + rejected), NULL when denominator is 0.
 @router.get(
     "/conferences/acceptance-rates",
     response_model=list[ConferenceAcceptanceRateRead],

@@ -1,4 +1,4 @@
-# Requirement 1.4, 1.12, 1.13, 1.14, 1.15, 2.0, 2.0a, 2.1, 2.2 — Repeatable PostgreSQL schema initialization, deterministic sample dataset seeding, reset, and 15-table row-count display.
+# Requirement 1.4, 1.12, 1.13, 1.14, 1.15, 2.0, 2.0a, 2.1, 2.2 - Repeatable PostgreSQL schema initialization, deterministic sample dataset seeding, reset, and 15-table row-count display.
 import argparse
 from datetime import date, datetime
 
@@ -42,13 +42,13 @@ ALL_TABLES = [
 ]
 
 
-# Requirement 1.4, 2.0a — Clear all 15 tables with RESTART IDENTITY CASCADE for repeatable resets.
+# Requirement 1.4, 2.0a - Clear all 15 tables with RESTART IDENTITY CASCADE for repeatable resets.
 def _truncate_all(db) -> None:
     tables_csv = ", ".join(ALL_TABLES)
     db.execute(text(f"TRUNCATE TABLE {tables_csv} RESTART IDENTITY CASCADE"))
 
 
-# Requirement 1.12, 1.13, 1.14, 1.15, 2.2 — Insert deterministic sample dataset satisfying all record counts, roles, named users, cities, statuses, and domain invariants.
+# Requirement 1.12, 1.13, 1.14, 1.15, 2.2 - Insert deterministic sample dataset satisfying all record counts, roles, named users, cities, statuses, and domain invariants.
 def _insert_sample_data(db) -> None:
     # 1. Users (12 users)
     users_spec = [
@@ -513,10 +513,10 @@ def _insert_sample_data(db) -> None:
         # Yerlan (#8): 2 reviews (papers 2, 7)
         (1, "yerlan.suleimenov@example.com", 4, "accept", "Well-structured federated learning pipeline.", None, date(2026, 7, 8)),
         (6, "yerlan.suleimenov@example.com", 2, "reject", "Insufficient novelty compared to prior pruning baselines.", "Weak empirical justification.", date(2026, 7, 9)),
-        # Arman (#1): 2 reviews (papers 9, 10 — not authored by Arman)
+        # Arman (#1): 2 reviews (papers 9, 10 - not authored by Arman)
         (8, "arman.armanov@example.com", 5, "accept", "Excellent WAN latency reductions and clean proof.", "Strong accept.", date(2026, 8, 1)),
         (9, "arman.armanov@example.com", 4, "accept", "Practical erasure-coding recovery improvement.", None, date(2026, 8, 2)),
-        # Alina (#5): 1 review (paper 11 — not authored by Alina)
+        # Alina (#5): 1 review (paper 11 - not authored by Alina)
         (10, "alina.nurpeisova@example.com", 3, "accept", "Good formal model; expand scalability evaluation.", None, date(2026, 8, 5)),
     ]
     for paper_idx, reviewer_email, score, rec, comments, conf_comments, sub_date in reviews_spec:
@@ -533,14 +533,14 @@ def _insert_sample_data(db) -> None:
         )
 
 
-# Requirement 2.2 — Display the row count of all 15 tables after population.
+# Requirement 2.2 - Display the row count of all 15 tables after population.
 def _print_table_counts(db) -> None:
     for table in sorted(ALL_TABLES):
         count = db.execute(text(f"SELECT COUNT(*) FROM {table}")).scalar_one()
         print(f"TABLE {table}: {count}")
 
 
-# Requirement 1.4, 2.0a, 2.1, 2.2 — Initialize tables/constraints/view, idempotently seed or reset data, and print all table counts.
+# Requirement 1.4, 2.0a, 2.1, 2.2 - Initialize tables/constraints/view, idempotently seed or reset data, and print all table counts.
 def seed_database(reset: bool = False) -> None:
     init_db()
     with SessionLocal() as db:

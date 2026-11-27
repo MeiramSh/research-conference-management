@@ -1,4 +1,4 @@
-# Requirement 0.3, 2.0, 2.0a, 2.2, 2.3.1, 2.3.2, 2.4.1, 2.4.2, 2.5.1, 2.5.2, 2.5.3, 2.5.4, 2.6.1, 2.6.2, 2.6.3, 2.6.4, 2.7, 2.8, 3.1, 3.2 — End-to-end demonstration of schema seeding, CRUD, validation checks, simple & complex queries, derived attributes, view reporting, and targeted mutations.
+# Requirement 0.3, 2.0, 2.0a, 2.2, 2.3.1, 2.3.2, 2.4.1, 2.4.2, 2.5.1, 2.5.2, 2.5.3, 2.5.4, 2.6.1, 2.6.2, 2.6.3, 2.6.4, 2.7, 2.8, 3.1, 3.2 - End-to-end demonstration of schema seeding, CRUD, validation checks, simple & complex queries, derived attributes, view reporting, and targeted mutations.
 import os
 import subprocess
 import sys
@@ -14,7 +14,7 @@ BASE_URL = os.environ.get("BASE_URL", "http://127.0.0.1:8000").rstrip("/")
 PROJECT_ROOT = Path(__file__).resolve().parent
 
 
-# Requirement 1.4, 2.0a, 2.2 — Restore deterministic sample dataset via seed.py --reset.
+# Requirement 1.4, 2.0a, 2.2 - Restore deterministic sample dataset via seed.py --reset.
 def _reset_seed() -> None:
     subprocess.run(
         [sys.executable, "seed.py", "--reset"],
@@ -37,10 +37,10 @@ def _req(method: str, path: str, expected: int, payload: dict | None = None):
     return resp.json()
 
 
-# Requirement 2.0, 2.0a, 2.5.1, 2.5.2, 2.5.3, 2.5.4 — Execute Part 2 simple queries with SQLAlchemy bound parameters.
+# Requirement 2.0, 2.0a, 2.5.1, 2.5.2, 2.5.3, 2.5.4 - Execute Part 2 simple queries with SQLAlchemy bound parameters.
 def _run_simple_queries(conf_id: int) -> None:
     with SessionLocal() as db:
-        # Requirement 2.5.1 — Accepted papers (1 row/paper) with corresponding author, track, and conference.
+        # Requirement 2.5.1 - Accepted papers (1 row/paper) with corresponding author, track, and conference.
         accepted_rows = db.execute(
             text(
                 """
@@ -60,7 +60,7 @@ def _run_simple_queries(conf_id: int) -> None:
             {"status": "accepted"},
         ).mappings().all()
 
-        # Requirement 2.5.2 — Papers whose abstract contains "machine learning" (case-insensitive).
+        # Requirement 2.5.2 - Papers whose abstract contains "machine learning" (case-insensitive).
         ml_rows = db.execute(
             text(
                 """
@@ -73,7 +73,7 @@ def _run_simple_queries(conf_id: int) -> None:
             {"pattern": "%machine learning%"},
         ).mappings().all()
 
-        # Requirement 2.5.3 — All versions for a selected paper ordered by version_no DESC.
+        # Requirement 2.5.3 - All versions for a selected paper ordered by version_no DESC.
         selected_paper_id = accepted_rows[0]["paper_id"]
         version_rows = db.execute(
             text(
@@ -87,7 +87,7 @@ def _run_simple_queries(conf_id: int) -> None:
             {"paper_id": selected_paper_id},
         ).mappings().all()
 
-        # Requirement 2.5.4 — Distinct conference-pool reviewers with Databases expertise and >= 3 years experience.
+        # Requirement 2.5.4 - Distinct conference-pool reviewers with Databases expertise and >= 3 years experience.
         db_reviewers = db.execute(
             text(
                 """
@@ -121,13 +121,13 @@ def _run_simple_queries(conf_id: int) -> None:
 
 
 def main() -> None:
-    print("=== Research Conference Management Service — End-to-End Demo ===")
+    print("=== Research Conference Management Service - End-to-End Demo ===")
 
-    # Requirement 1.4, 2.0a, 2.2 — Reset to clean baseline dataset.
+    # Requirement 1.4, 2.0a, 2.2 - Reset to clean baseline dataset.
     _reset_seed()
     print("[Reset] Baseline dataset reset via seed.py --reset.")
 
-    # Requirement 0.3, 3.1 — Verify health and read-only conference/track endpoints.
+    # Requirement 0.3, 3.1 - Verify health and read-only conference/track endpoints.
     health = _req("GET", "/health", 200)
     conferences = _req("GET", "/conferences", 200)
     tracks = _req("GET", "/tracks", 200)
@@ -141,10 +141,10 @@ def main() -> None:
     conf_reviewers = _req("GET", f"/conferences/{conf_id}/reviewers", 200)
     chair_id = conf_reviewers[0]["reviewer_id"]
 
-    # Requirement 2.5.1, 2.5.2, 2.5.3, 2.5.4 — Execute parameterized simple queries.
+    # Requirement 2.5.1, 2.5.2, 2.5.3, 2.5.4 - Execute parameterized simple queries.
     _run_simple_queries(conf_id)
 
-    # Requirement 1.3, 1.5, 3.1, 3.2 — Users CRUD (compound author & reviewer profiles).
+    # Requirement 1.3, 1.5, 3.1, 3.2 - Users CRUD (compound author & reviewer profiles).
     demo_user = _req(
         "POST",
         "/users",
@@ -195,7 +195,7 @@ def main() -> None:
         f"created reviewer user_id={reviewer_user['user_id']}."
     )
 
-    # Requirement 0.4, 1.7, 3.1, 3.2 — Papers & versions CRUD (including last-version delete guard).
+    # Requirement 0.4, 1.7, 3.1, 3.2 - Papers & versions CRUD (including last-version delete guard).
     paper = _req(
         "POST",
         "/papers",
@@ -233,7 +233,7 @@ def main() -> None:
         "and rejected deleting the last remaining version (HTTP 422)."
     )
 
-    # Requirement 1.5, 1.6, 1.10, 3.1, 3.2 — Reviews CRUD and Check 1 (self-review rejection).
+    # Requirement 1.5, 1.6, 1.10, 3.1, 3.2 - Reviews CRUD and Check 1 (self-review rejection).
     _req(
         "POST",
         "/reviews",
@@ -281,7 +281,7 @@ def main() -> None:
         f"created & updated review_id={review['review_id']}."
     )
 
-    # Requirement 1.8, 1.9, 1.11, 3.1, 3.2 — Sessions CRUD, Check 2 (invalid assignment rejection), SET NULL, and CASCADE.
+    # Requirement 1.8, 1.9, 1.11, 3.1, 3.2 - Sessions CRUD, Check 2 (invalid assignment rejection), SET NULL, and CASCADE.
     session = _req(
         "POST",
         "/sessions",
@@ -298,10 +298,10 @@ def main() -> None:
     )
     sid = session["session_id"]
 
-    # Requirement 1.11, 3.2 — Check 2: assigning a non-accepted paper must be rejected (HTTP 422).
+    # Requirement 1.11, 3.2 - Check 2: assigning a non-accepted paper must be rejected (HTTP 422).
     _req("PUT", f"/sessions/{sid}/papers/{pid}", 422, {})
 
-    # Requirement 1.11, 3.1 — Accept paper and assign to matching-conference session.
+    # Requirement 1.11, 3.1 - Accept paper and assign to matching-conference session.
     _req(
         "PUT",
         f"/papers/{pid}",
@@ -321,12 +321,12 @@ def main() -> None:
     assigned = _req("PUT", f"/sessions/{sid}/papers/{pid}", 200, {})
     assert assigned["session_id"] == sid
 
-    # Requirement 1.8, 1.9 — Delete session -> ON DELETE SET NULL preserves paper.
+    # Requirement 1.8, 1.9 - Delete session -> ON DELETE SET NULL preserves paper.
     _req("DELETE", f"/sessions/{sid}", 204)
     paper_after_session_delete = _req("GET", f"/papers/{pid}", 200)
     assert paper_after_session_delete["session_id"] is None
 
-    # Requirement 1.7, 1.9 — Delete paper -> ON DELETE CASCADE cleans up versions, authors, keywords, reviews.
+    # Requirement 1.7, 1.9 - Delete paper -> ON DELETE CASCADE cleans up versions, authors, keywords, reviews.
     _req("DELETE", f"/papers/{pid}", 204)
     _req("DELETE", f"/users/{demo_uid}", 204)
     _req("DELETE", f"/users/{reviewer_user['user_id']}", 204)
@@ -336,7 +336,7 @@ def main() -> None:
         "and ON DELETE CASCADE on paper delete."
     )
 
-    # Requirement 2.6.1, 2.6.2, 2.6.3, 2.6.4, 2.7, 2.8 — Complex analytical queries, acceptance rates, and view schedule.
+    # Requirement 2.6.1, 2.6.2, 2.6.3, 2.6.4, 2.7, 2.8 - Complex analytical queries, acceptance rates, and view schedule.
     track_stats = _req("GET", "/analytics/tracks", 200)
     reviewer_stats = _req("GET", "/analytics/reviewers", 200)
     conf_stats = _req("GET", "/analytics/conferences", 200)
@@ -350,7 +350,7 @@ def main() -> None:
         f"{len(acceptance_rates)} acceptance-rate rows, {len(schedule)} scheduled accepted papers."
     )
 
-    # Requirement 2.0a, 2.3.1, 2.3.2, 2.4.1, 2.4.2 — Targeted update/delete operations with before/after states and final reset.
+    # Requirement 2.0a, 2.3.1, 2.3.2, 2.4.1, 2.4.2 - Targeted update/delete operations with before/after states and final reset.
     users_before = _req("GET", "/users", 200)
     arman_before = next(u["phone_number"] for u in users_before if u["email"] == "arman.armanov@example.com")
     op_phone = _req("POST", "/operations/update-arman-phone", 200)
@@ -378,7 +378,7 @@ def main() -> None:
         f"sessions {sessions_before_count} -> {sessions_after_count} (deleted={op_sessions['deleted_sessions']})."
     )
 
-    # Requirement 2.0a — Restore clean baseline dataset after demonstration.
+    # Requirement 2.0a - Restore clean baseline dataset after demonstration.
     _reset_seed()
     print("Demo complete. Baseline seeded dataset restored via seed.py --reset.")
 

@@ -1,10 +1,10 @@
-# Requirement 1.5, 1.6, 1.9, 1.10, 1.11, 3.2 — Global HTTP error mapping (409 for PostgreSQL SQLSTATE 23xxx integrity errors, 422 for domain rule violations).
+# Requirement 1.5, 1.6, 1.9, 1.10, 1.11, 3.2 - Global HTTP error mapping (409 for PostgreSQL SQLSTATE 23xxx integrity errors, 422 for domain rule violations).
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
 
-# Requirement 1.10, 1.11, 3.2 — Application-level domain validation error mapped to HTTP 422.
+# Requirement 1.10, 1.11, 3.2 - Application-level domain validation error mapped to HTTP 422.
 class DomainRuleError(Exception):
     def __init__(self, detail: str, status_code: int = 422) -> None:
         super().__init__(detail)
@@ -12,7 +12,7 @@ class DomainRuleError(Exception):
         self.status_code = status_code
 
 
-# Requirement 3.2 — Register global FastAPI exception handlers for PostgreSQL integrity and domain rule errors.
+# Requirement 3.2 - Register global FastAPI exception handlers for PostgreSQL integrity and domain rule errors.
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(IntegrityError)
     async def integrity_error_handler(

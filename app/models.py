@@ -1,4 +1,4 @@
-# Requirement 0.4, 1.1, 1.2, 1.3, 1.5, 1.6, 1.7, 1.8, 1.9, 2.8 — Normalized 15-table PostgreSQL relational schema and constraints (queried by view accepted_paper_schedule).
+# Requirement 0.4, 1.1, 1.2, 1.3, 1.5, 1.6, 1.7, 1.8, 1.9, 2.8 - Normalized 15-table PostgreSQL relational schema and constraints (queried by view accepted_paper_schedule).
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -16,10 +16,10 @@ from sqlalchemy.orm import relationship
 from app.database import Base
 
 
-# Requirement 1.1, 1.2, 1.5 — Core app_user entity with surrogate PK and UNIQUE(email).
+# Requirement 1.1, 1.2, 1.5 - Core app_user entity with surrogate PK and UNIQUE(email).
 class AppUser(Base):
     __tablename__ = "app_user"
-    # Requirement 1.5 — Unique email constraint across all users.
+    # Requirement 1.5 - Unique email constraint across all users.
     __table_args__ = (UniqueConstraint("email", name="uq_app_user_email"),)
 
     user_id = Column(Integer, primary_key=True, autoincrement=True)
@@ -38,7 +38,7 @@ class AppUser(Base):
     )
 
 
-# Requirement 1.1, 1.2, 1.9 — Author subtype referencing app_user (ON DELETE CASCADE) with nullable orcid.
+# Requirement 1.1, 1.2, 1.9 - Author subtype referencing app_user (ON DELETE CASCADE) with nullable orcid.
 class Author(Base):
     __tablename__ = "author"
 
@@ -59,7 +59,7 @@ class Author(Base):
     )
 
 
-# Requirement 1.2, 1.3, 1.9 — Multivalued author research areas in normalized relation (ON DELETE CASCADE).
+# Requirement 1.2, 1.3, 1.9 - Multivalued author research areas in normalized relation (ON DELETE CASCADE).
 class AuthorResearchArea(Base):
     __tablename__ = "author_research_area"
 
@@ -73,10 +73,10 @@ class AuthorResearchArea(Base):
     author = relationship("Author", back_populates="research_areas")
 
 
-# Requirement 1.1, 1.2, 1.6, 1.9 — Reviewer subtype referencing app_user (ON DELETE CASCADE) with CHECK years_experience >= 0.
+# Requirement 1.1, 1.2, 1.6, 1.9 - Reviewer subtype referencing app_user (ON DELETE CASCADE) with CHECK years_experience >= 0.
 class Reviewer(Base):
     __tablename__ = "reviewer"
-    # Requirement 1.6 — Non-negative reviewing experience check constraint.
+    # Requirement 1.6 - Non-negative reviewing experience check constraint.
     __table_args__ = (
         CheckConstraint(
             "years_experience >= 0",
@@ -110,7 +110,7 @@ class Reviewer(Base):
     )
 
 
-# Requirement 1.2, 1.3, 1.9 — Multivalued reviewer expertise areas in normalized relation (ON DELETE CASCADE).
+# Requirement 1.2, 1.3, 1.9 - Multivalued reviewer expertise areas in normalized relation (ON DELETE CASCADE).
 class ReviewerExpertise(Base):
     __tablename__ = "reviewer_expertise"
 
@@ -124,10 +124,10 @@ class ReviewerExpertise(Base):
     reviewer = relationship("Reviewer", back_populates="expertise_areas")
 
 
-# Requirement 1.1, 1.2, 1.6 — Conference entity with CHECK end_date >= start_date.
+# Requirement 1.1, 1.2, 1.6 - Conference entity with CHECK end_date >= start_date.
 class Conference(Base):
     __tablename__ = "conference"
-    # Requirement 1.6 — Conference end_date must be on or after start_date.
+    # Requirement 1.6 - Conference end_date must be on or after start_date.
     __table_args__ = (
         CheckConstraint(
             "end_date >= start_date",
@@ -160,7 +160,7 @@ class Conference(Base):
     )
 
 
-# Requirement 1.2, 1.3, 1.9 — Multivalued conference host institutions (ON DELETE CASCADE).
+# Requirement 1.2, 1.3, 1.9 - Multivalued conference host institutions (ON DELETE CASCADE).
 class ConferenceHost(Base):
     __tablename__ = "conference_host"
 
@@ -174,7 +174,7 @@ class ConferenceHost(Base):
     conference = relationship("Conference", back_populates="hosts")
 
 
-# Requirement 1.2, 1.3, 1.9 — Conference reviewer pool junction table (ON DELETE CASCADE; preserves independent reviewer records on conference delete).
+# Requirement 1.2, 1.3, 1.9 - Conference reviewer pool junction table (ON DELETE CASCADE; preserves independent reviewer records on conference delete).
 class ConferenceReviewer(Base):
     __tablename__ = "conference_reviewer"
 
@@ -193,7 +193,7 @@ class ConferenceReviewer(Base):
     reviewer = relationship("Reviewer", back_populates="conference_assignments")
 
 
-# Requirement 1.1, 1.2, 1.9 — Track entity referencing conference and coordinator reviewer (ON DELETE RESTRICT).
+# Requirement 1.1, 1.2, 1.9 - Track entity referencing conference and coordinator reviewer (ON DELETE RESTRICT).
 class Track(Base):
     __tablename__ = "track"
 
@@ -217,10 +217,10 @@ class Track(Base):
     papers = relationship("Paper", back_populates="track", passive_deletes=True)
 
 
-# Requirement 1.1, 1.2, 1.6, 1.9 — Conference session referencing conference and chair reviewer (ON DELETE RESTRICT) with CHECK end_time > start_time.
+# Requirement 1.1, 1.2, 1.6, 1.9 - Conference session referencing conference and chair reviewer (ON DELETE RESTRICT) with CHECK end_time > start_time.
 class ConferenceSession(Base):
     __tablename__ = "conference_session"
-    # Requirement 1.6 — Session end_time must be strictly after start_time.
+    # Requirement 1.6 - Session end_time must be strictly after start_time.
     __table_args__ = (
         CheckConstraint(
             "end_time > start_time",
@@ -252,10 +252,10 @@ class ConferenceSession(Base):
     )
 
 
-# Requirement 1.1, 1.2, 1.6, 1.8, 1.9, 2.8 — Paper entity with status CHECK, track RESTRICT FK, and optional session_id SET NULL FK (source for view accepted_paper_schedule).
+# Requirement 1.1, 1.2, 1.6, 1.8, 1.9, 2.8 - Paper entity with status CHECK, track RESTRICT FK, and optional session_id SET NULL FK (source for view accepted_paper_schedule).
 class Paper(Base):
     __tablename__ = "paper"
-    # Requirement 1.6 — Allowed paper lifecycle status values.
+    # Requirement 1.6 - Allowed paper lifecycle status values.
     __table_args__ = (
         CheckConstraint(
             "status IN ('submitted', 'under review', 'accepted', 'rejected', 'withdrawn')",
@@ -273,7 +273,7 @@ class Paper(Base):
     abstract = Column(Text, nullable=False)
     submission_date = Column(Date, nullable=False)
     status = Column(Text, nullable=False)
-    # Requirement 1.8, 1.9 — At most one assigned session per paper (NULL if unassigned; ON DELETE SET NULL).
+    # Requirement 1.8, 1.9 - At most one assigned session per paper (NULL if unassigned; ON DELETE SET NULL).
     session_id = Column(
         Integer,
         ForeignKey("conference_session.session_id", ondelete="SET NULL"),
@@ -296,7 +296,7 @@ class Paper(Base):
     )
 
 
-# Requirement 1.2, 1.3, 1.9 — Multivalued paper keywords in normalized relation (ON DELETE CASCADE).
+# Requirement 1.2, 1.3, 1.9 - Multivalued paper keywords in normalized relation (ON DELETE CASCADE).
 class PaperKeyword(Base):
     __tablename__ = "paper_keyword"
 
@@ -310,10 +310,10 @@ class PaperKeyword(Base):
     paper = relationship("Paper", back_populates="keywords")
 
 
-# Requirement 1.2, 1.3, 1.5, 1.6, 1.9 — Paper authorship junction with UNIQUE(paper_id, author_position), CHECK author_position > 0, paper CASCADE, author RESTRICT.
+# Requirement 1.2, 1.3, 1.5, 1.6, 1.9 - Paper authorship junction with UNIQUE(paper_id, author_position), CHECK author_position > 0, paper CASCADE, author RESTRICT.
 class PaperAuthor(Base):
     __tablename__ = "paper_author"
-    # Requirement 1.5, 1.6 — Unique positive author position per paper.
+    # Requirement 1.5, 1.6 - Unique positive author position per paper.
     __table_args__ = (
         UniqueConstraint(
             "paper_id", "author_position", name="uq_paper_author_position"
@@ -341,10 +341,10 @@ class PaperAuthor(Base):
     author = relationship("Author", back_populates="paper_authorships")
 
 
-# Requirement 0.4, 1.2, 1.6, 1.7, 1.9 — Paper version identified by (paper_id, version_no) with file_location, CHECK version_no > 0, and ON DELETE CASCADE from paper.
+# Requirement 0.4, 1.2, 1.6, 1.7, 1.9 - Paper version identified by (paper_id, version_no) with file_location, CHECK version_no > 0, and ON DELETE CASCADE from paper.
 class PaperVersion(Base):
     __tablename__ = "paper_version"
-    # Requirement 1.6, 1.7 — Strictly positive version number.
+    # Requirement 1.6, 1.7 - Strictly positive version number.
     __table_args__ = (
         CheckConstraint(
             "version_no > 0",
@@ -365,10 +365,10 @@ class PaperVersion(Base):
     paper = relationship("Paper", back_populates="versions")
 
 
-# Requirement 1.1, 1.2, 1.5, 1.6, 1.9 — Completed peer review with UNIQUE(paper_id, reviewer_id), score/recommendation CHECKs, paper CASCADE, and reviewer RESTRICT.
+# Requirement 1.1, 1.2, 1.5, 1.6, 1.9 - Completed peer review with UNIQUE(paper_id, reviewer_id), score/recommendation CHECKs, paper CASCADE, and reviewer RESTRICT.
 class Review(Base):
     __tablename__ = "review"
-    # Requirement 1.5, 1.6 — One completed review per (paper_id, reviewer_id), score 1-5, recommendation accept/reject.
+    # Requirement 1.5, 1.6 - One completed review per (paper_id, reviewer_id), score 1-5, recommendation accept/reject.
     __table_args__ = (
         UniqueConstraint(
             "paper_id", "reviewer_id", name="uq_review_paper_reviewer"

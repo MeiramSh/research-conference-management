@@ -1,4 +1,4 @@
-# Requirement 0.3, 3.3 — Multi-service deployment backed by persistent PostgreSQL storage (named volume pgdata).
+# Requirement 0.3, 3.3 - Multi-service deployment backed by persistent PostgreSQL storage (named volume pgdata).
 services:
   db:
     image: postgres:16
@@ -25,6 +25,6 @@ services:
     ports:
       - "8000:8000"
 
-# Requirement 3.3 — Named persistent volume for PostgreSQL data durability across restarts.
+# Requirement 3.3 - Named persistent volume for PostgreSQL data durability across restarts.
 volumes:
   pgdata:

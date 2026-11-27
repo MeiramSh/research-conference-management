@@ -1,4 +1,4 @@
-# Requirement 2.0, 2.0a, 2.3.1, 2.3.2, 2.4.1, 2.4.2 — Atomic parameterized SQL update and delete operations.
+# Requirement 2.0, 2.0a, 2.3.1, 2.3.2, 2.4.1, 2.4.2 - Atomic parameterized SQL update and delete operations.
 from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -18,7 +18,7 @@ ARMAN_NEW_PHONE = "+77773414141"
 AMINA_EMAIL = "amina.aminova@example.com"
 
 
-# Requirement 2.0, 2.0a, 2.3.1 — Update Arman Armanov's phone number to +77773414141 strictly by email using bound parameters.
+# Requirement 2.0, 2.0a, 2.3.1 - Update Arman Armanov's phone number to +77773414141 strictly by email using bound parameters.
 @router.post("/update-arman-phone", response_model=UpdateArmanPhoneResponse)
 def update_arman_phone(
     db: Session = Depends(get_db),
@@ -47,7 +47,7 @@ def update_arman_phone(
     )
 
 
-# Requirement 2.0, 2.0a, 2.3.2 — Single conditional UPDATE extending review_deadline by 7 days for Astana conferences and 3 days otherwise.
+# Requirement 2.0, 2.0a, 2.3.2 - Single conditional UPDATE extending review_deadline by 7 days for Astana conferences and 3 days otherwise.
 @router.post(
     "/extend-review-deadlines", response_model=ExtendReviewDeadlinesResponse
 )
@@ -82,7 +82,7 @@ def extend_review_deadlines(
     )
 
 
-# Requirement 1.9, 2.0, 2.0a, 2.4.1 — Atomically delete withdrawn papers where Amina Aminova is corresponding author (CASCADE removes child rows).
+# Requirement 1.9, 2.0, 2.0a, 2.4.1 - Atomically delete withdrawn papers where Amina Aminova is corresponding author (CASCADE removes child rows).
 @router.post(
     "/delete-amina-withdrawn-papers",
     response_model=DeleteAminaWithdrawnPapersResponse,
@@ -121,7 +121,7 @@ def delete_amina_withdrawn_papers(
     )
 
 
-# Requirement 1.9, 2.0, 2.0a, 2.4.2 — Atomically delete empty sessions in Astana conferences while preserving non-empty sessions and all conferences.
+# Requirement 1.9, 2.0, 2.0a, 2.4.2 - Atomically delete empty sessions in Astana conferences while preserving non-empty sessions and all conferences.
 @router.post(
     "/delete-empty-astana-sessions",
     response_model=DeleteEmptyAstanaSessionsResponse,
