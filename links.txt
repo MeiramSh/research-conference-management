@@ -1,0 +1,8 @@
+1. Video Demonstration URL:
+<INSERT_VIDEO_DEMONSTRATION_URL>
+
+2. Externally Accessible Application URL:
+<INSERT_DEPLOYED_APPLICATION_URL>
+
+3. Demonstration Account Credentials:
+Not required. Per the approved project scope, authentication and user accounts/login are excluded, and the web interface and REST API endpoints are publicly accessible without credentials.

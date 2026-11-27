@@ -1,0 +1,17 @@
+[project]
+name = "conference-service"
+version = "0.1.0"
+description = "Research Conference Management Service (Prototype)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "sqlalchemy>=2.0.36",
+    "psycopg2-binary>=2.9.10",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "requests>=2.32.0",
+]

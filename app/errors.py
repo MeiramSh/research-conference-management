@@ -1,0 +1,32 @@
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
+
+
+class DomainRuleError(Exception):
+    def __init__(self, detail: str, status_code: int = 422) -> None:
+        super().__init__(detail)
+        self.detail = detail
+        self.status_code = status_code
+
+
+def register_exception_handlers(app: FastAPI) -> None:
+    @app.exception_handler(IntegrityError)
+    async def integrity_error_handler(
+        _request: Request, exc: IntegrityError
+    ) -> JSONResponse:
+        orig = getattr(exc, "orig", None)
+        sqlstate = getattr(orig, "pgcode", None) or getattr(orig, "sqlstate", None)
+        if sqlstate and str(sqlstate).startswith("23"):
+            detail = str(orig).strip() or "Database integrity constraint violation."
+            return JSONResponse(status_code=409, content={"detail": detail})
+        detail = str(orig).strip() if orig else "Database integrity error."
+        return JSONResponse(status_code=409, content={"detail": detail})
+
+    @app.exception_handler(DomainRuleError)
+    async def domain_rule_error_handler(
+        _request: Request, exc: DomainRuleError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status_code, content={"detail": exc.detail}
+        )

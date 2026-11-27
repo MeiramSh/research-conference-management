@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research Conference Management Service</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <h1>Research Conference Management Service</h1>
+  <p class="sub">
+    FastAPI + SQLAlchemy + PostgreSQL Prototype &mdash;
+    <a href="/docs" target="_blank">Swagger UI (/docs)</a> |
+    <a href="/openapi.json" target="_blank">OpenAPI Spec (/openapi.json)</a>
+  </p>
+
+  <div class="panel">
+    <strong>Browse Entities &amp; Schedule</strong>
+    <div class="bar">
+      <button onclick="callApi('GET', '/health')">Health</button>
+      <button onclick="callApi('GET', '/conferences')">Conferences</button>
+      <button onclick="callApi('GET', '/tracks')">Tracks</button>
+      <button onclick="callApi('GET', '/users')">Users</button>
+      <button onclick="callApi('GET', '/papers')">Papers</button>
+      <button onclick="callApi('GET', '/reviews')">Reviews</button>
+      <button onclick="callApi('GET', '/sessions')">Sessions</button>
+      <button onclick="callApi('GET', '/schedule/accepted-papers')">Accepted Schedule</button>
+    </div>
+
+    <strong>Analytics</strong>
+    <div class="bar">
+      <button onclick="callApi('GET', '/analytics/tracks')">Track Stats (6.1)</button>
+      <button onclick="callApi('GET', '/analytics/reviewers')">Reviewer Stats (6.2)</button>
+      <button onclick="callApi('GET', '/analytics/conferences')">Conference Stats (6.3)</button>
+      <button onclick="callApi('GET', '/analytics/reviewers/above-average')">Above-Avg Reviewers (6.4)</button>
+      <button onclick="callApi('GET', '/analytics/conferences/acceptance-rates')">Acceptance Rates (9.1)</button>
+    </div>
+
+    <strong>Targeted Operations (Mutates DB)</strong>
+    <div class="bar">
+      <button class="op" onclick="callApi('POST', '/operations/update-arman-phone')">Update Arman Phone (6.1)</button>
+      <button class="op" onclick="callApi('POST', '/operations/extend-review-deadlines')">Extend Review Deadlines (6.2)</button>
+      <button class="op" onclick="callApi('POST', '/operations/delete-amina-withdrawn-papers')">Delete Amina Withdrawn (7.1)</button>
+      <button class="op" onclick="callApi('POST', '/operations/delete-empty-astana-sessions')">Delete Empty Astana Sessions (7.2)</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <strong>Custom CRUD Request</strong>
+    <div class="bar">
+      <select id="method">
+        <option>GET</option>
+        <option>POST</option>
+        <option>PUT</option>
+        <option>DELETE</option>
+      </select>
+      <input id="path" value="/conferences" size="42" />
+      <button onclick="sendCustom()">Send</button>
+    </div>
+    <textarea id="body" placeholder="Optional JSON body for POST / PUT"></textarea>
+  </div>
+
+  <div class="panel">
+    <div id="status">Ready. Click any button to fetch live API data.</div>
+    <pre id="output">{}</pre>
+  </div>
+
+  <script>
+    async function callApi(method, path, bodyText) {
+      const statusEl = document.getElementById("status");
+      const outputEl = document.getElementById("output");
+      statusEl.textContent = method + " " + path + " ...";
+      try {
+        const opts = { method, headers: {} };
+        if ((method === "POST" || method === "PUT") && bodyText && bodyText.trim()) {
+          opts.headers["Content-Type"] = "application/json";
+          opts.body = bodyText;
+        }
+        const res = await fetch(path, opts);
+        const text = await res.text();
+        statusEl.textContent = method + " " + path + " -> HTTP " + res.status;
+        try {
+          outputEl.textContent = text ? JSON.stringify(JSON.parse(text), null, 2) : "(empty body)";
+        } catch {
+          outputEl.textContent = text;
+        }
+      } catch (err) {
+        statusEl.textContent = "Request failed: " + err;
+      }
+    }
+
+    function sendCustom() {
+      const method = document.getElementById("method").value;
+      const path = document.getElementById("path").value;
+      const body = document.getElementById("body").value;
+      callApi(method, path, body);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => callApi("GET", "/conferences"));
+  </script>
+</body>
+</html>
